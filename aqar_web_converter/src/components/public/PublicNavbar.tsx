@@ -1,50 +1,69 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Building2, Menu, X, Phone, MessageCircle, PlusCircle } from 'lucide-react';
+import { Menu, X, Phone, MessageCircle, ArrowUpLeft } from 'lucide-react';
 import { WebsiteContent } from '@/types/domain';
 import { DEFAULT_WEBSITE_CONTENT } from '@/services/firestore-service';
 
 interface PublicNavbarProps {
   content?: WebsiteContent;
+  transparentOverHero?: boolean;
 }
 
 const NAV_LINKS = [
   { href: '/', label: 'الرئيسية' },
-  { href: '/listings', label: 'جميع العقارات' },
+  { href: '/listings', label: 'العقارات' },
   { href: '/for-sale', label: 'للبيع' },
   { href: '/for-rent', label: 'للإيجار' },
-  { href: '/featured', label: 'العقارات المميزة' },
   { href: '/services', label: 'خدماتنا' },
   { href: '/about', label: 'من نحن' },
   { href: '/contact', label: 'اتصل بنا' },
 ];
 
-export function PublicNavbar({ content = DEFAULT_WEBSITE_CONTENT }: PublicNavbarProps) {
+export function PublicNavbar({
+  content = DEFAULT_WEBSITE_CONTENT,
+  transparentOverHero = false,
+}: PublicNavbarProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const isTransparent = transparentOverHero && !scrolled && !open;
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-        {/* Brand */}
-        <Link href="/" className="flex items-center gap-3 shrink-0 group">
-          <div className="w-11 h-11 rounded-xl bg-[#0F1D3A] border border-[#C5A059]/60 flex items-center justify-center shadow-md group-hover:scale-105 transition">
-            <Building2 className="w-6 h-6 text-[#C5A059]" />
+    <header
+      className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${
+        isTransparent
+          ? 'bg-gradient-to-b from-[#071022]/80 via-[#071022]/30 to-transparent border-b border-transparent py-2'
+          : 'bg-[#071022]/95 backdrop-blur-md border-b border-white/10 shadow-xl py-0'
+      }`}
+    >
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-4">
+        {/* Luxury Brand Emblem */}
+        <Link href="/" className="flex items-center gap-3.5 shrink-0 group">
+          <div className="w-11 h-11 rounded-full bg-[#0A0D14]/80 border border-[#C6A769]/70 flex items-center justify-center shadow-lg transition-transform duration-500 group-hover:scale-105">
+            <span className="text-[#C6A769] font-black text-base tracking-tight">إم</span>
           </div>
           <div>
-            <span className="text-base sm:text-lg font-black text-[#0F1D3A] block leading-tight">
-              {content.companyName}
+            <span className="text-lg font-black text-white block leading-none tracking-tight">
+              إعمار المصريين
             </span>
-            <span className="text-[10px] font-bold text-[#C5A059] block">
-              للتسويق والوساطة العقارية
+            <span className="text-[10px] font-semibold text-[#C6A769] tracking-widest mt-1 block">
+              للتسويق العقاري الفاخر
             </span>
           </div>
         </Link>
 
-        {/* Desktop Nav */}
+        {/* Desktop Links */}
         <nav className="hidden lg:flex items-center gap-1">
           {NAV_LINKS.map((item) => {
             const active = pathname === item.href;
@@ -52,51 +71,45 @@ export function PublicNavbar({ content = DEFAULT_WEBSITE_CONTENT }: PublicNavbar
               <Link
                 key={item.href}
                 href={item.href}
-                className={`px-3 py-2 rounded-xl text-xs font-bold transition ${
+                className={`px-3.5 py-2 text-xs font-bold tracking-wide transition-colors relative ${
                   active
-                    ? 'bg-[#0F1D3A] text-white'
-                    : 'text-slate-700 hover:bg-slate-100 hover:text-[#0F1D3A]'
+                    ? 'text-[#C6A769]'
+                    : 'text-white/85 hover:text-[#C6A769]'
                 }`}
               >
                 {item.label}
+                {active && (
+                  <span className="absolute bottom-0 right-3.5 left-3.5 h-[2px] bg-[#C6A769] rounded-full" />
+                )}
               </Link>
             );
           })}
         </nav>
 
-        {/* Actions */}
-        <div className="hidden md:flex items-center gap-2.5 shrink-0">
+        {/* Desktop CTA */}
+        <div className="hidden lg:flex items-center gap-3 shrink-0">
           <Link
             href="/list-property"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#C5A059] hover:bg-[#B48E48] text-[#081020] text-xs font-black transition shadow-sm"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#C6A769] hover:bg-[#D8BE87] text-[#071022] text-xs font-black transition-all duration-300 shadow-lg"
           >
-            <PlusCircle className="w-4 h-4" />
-            <span>اطلب تسويق عقارك</span>
+            <span>اعرض عقارك</span>
+            <ArrowUpLeft className="w-3.5 h-3.5" />
           </Link>
-          <a
-            href={`https://wa.me/${content.whatsapp}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition"
-          >
-            <MessageCircle className="w-4 h-4" />
-            <span>واتساب</span>
-          </a>
         </div>
 
-        {/* Mobile menu button */}
+        {/* Mobile Menu Toggle */}
         <button
           onClick={() => setOpen(!open)}
-          className="lg:hidden p-2.5 rounded-xl bg-slate-100 text-[#0F1D3A]"
-          aria-label="القائمة"
+          className="lg:hidden p-2.5 rounded-full bg-white/10 border border-white/15 text-white hover:border-[#C6A769] transition"
+          aria-label="القائمة الرئيسية"
         >
           {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Luxury Mobile Menu */}
       {open && (
-        <div className="lg:hidden bg-white border-t border-slate-200 px-4 py-4 space-y-1.5 shadow-lg">
+        <div className="lg:hidden bg-[#071022]/98 backdrop-blur-xl border-t border-white/10 px-6 py-6 space-y-2 shadow-2xl">
           {NAV_LINKS.map((item) => {
             const active = pathname === item.href;
             return (
@@ -104,29 +117,43 @@ export function PublicNavbar({ content = DEFAULT_WEBSITE_CONTENT }: PublicNavbar
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className={`block px-4 py-2.5 rounded-xl text-sm font-bold ${
-                  active ? 'bg-[#0F1D3A] text-white' : 'text-slate-700 hover:bg-slate-100'
+                className={`block px-4 py-3 rounded-2xl text-sm font-bold transition ${
+                  active
+                    ? 'bg-[#C6A769]/15 text-[#C6A769] border border-[#C6A769]/30'
+                    : 'text-white/90 hover:bg-white/5'
                 }`}
               >
                 {item.label}
               </Link>
             );
           })}
-          <div className="pt-3 border-t border-slate-100 flex flex-col gap-2">
+
+          <div className="pt-4 mt-3 border-t border-white/10 flex flex-col gap-2.5">
             <Link
               href="/list-property"
               onClick={() => setOpen(false)}
-              className="w-full py-2.5 rounded-xl bg-[#C5A059] text-[#081020] text-sm font-black text-center"
+              className="w-full py-3.5 rounded-full bg-[#C6A769] text-[#071022] text-sm font-black text-center"
             >
-              طلب تسويق عقار
+              اعرض عقارك معنا
             </Link>
-            <a
-              href={`tel:${content.phone}`}
-              className="w-full py-2.5 rounded-xl bg-[#0F1D3A] text-white text-sm font-bold text-center flex items-center justify-center gap-2"
-            >
-              <Phone className="w-4 h-4" />
-              <span>اتصل الآن: {content.phone}</span>
-            </a>
+            <div className="grid grid-cols-2 gap-2.5">
+              <a
+                href={`tel:${content.phone}`}
+                className="py-3 rounded-full bg-white/10 text-white text-xs font-bold flex items-center justify-center gap-1.5"
+              >
+                <Phone className="w-4 h-4 text-[#C6A769]" />
+                <span>اتصل الآن</span>
+              </a>
+              <a
+                href={`https://wa.me/${content.whatsapp}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="py-3 rounded-full bg-emerald-700/90 text-white text-xs font-bold flex items-center justify-center gap-1.5"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>واتساب</span>
+              </a>
+            </div>
           </div>
         </div>
       )}

@@ -90,7 +90,7 @@ export function exportToPrintablePdf(params: {
 <body>
   <div class="header">
     <div>
-      <div class="brand">عمار المصريين للتسويق العقاري</div>
+      <div class="brand">إعمار المصريين للتسويق العقاري</div>
       <div class="sub">${escapeHtml(params.title)}${params.subtitle ? ` — ${escapeHtml(params.subtitle)}` : ''}</div>
     </div>
     <div class="sub">تاريخ الطباعة: ${new Date().toLocaleDateString('ar-EG')}</div>
@@ -100,7 +100,7 @@ export function exportToPrintablePdf(params: {
     <thead><tr>${headersHtml}</tr></thead>
     <tbody>${bodyHtml || `<tr><td colspan="${params.columns.length}" style="text-align:center;">لا توجد بيانات للعرض</td></tr>`}</tbody>
   </table>
-  <div class="footer">تقرير رسمي صادر من النظام المحاسبي لشركة عمار المصريين للتسويق العقاري</div>
+  <div class="footer">تقرير رسمي صادر من النظام المحاسبي لشركة إعمار المصريين للتسويق العقاري</div>
   <script>window.onload = () => { setTimeout(() => { window.print(); }, 400); };</script>
 </body>
 </html>`);

@@ -4,8 +4,8 @@ import { ListingsCatalogView } from '@/components/public/ListingsCatalogView';
 export default function FeaturedListingsPage() {
   return (
     <ListingsCatalogView
-      title="العقارات المميزة"
-      subtitle="مجموعة مختارة من أفضل الفرص العقارية والاستثمارية الحصرية لدى عمار المصريين."
+      title="عقارات تستحق الاكتشاف"
+      subtitle="مجموعة مختارة من أرقى الوحدات السكنية والتجارية والاستثمارية الحصرية لدى إعمار المصريين."
       featuredOnly
     />
   );

@@ -3,9 +3,9 @@ import './globals.css';
 import { AuthProvider } from '@/hooks/useAuth';
 
 export const metadata: Metadata = {
-  title: 'عمار المصريين للتسويق العقاري | بيع وشراء وتأجير وتسويق العقارات',
+  title: 'إعمار المصريين | التسويق العقاري الفاخر والوحدات السكنية والتجارية',
   description:
-    'شركة عمار المصريين للتسويق العقاري — شريكك الموثوق لبيع وشراء وتأجير الشقق السكنية والمحلات التجارية والأراضي والمكاتب الإدارية والوحدات الاستثمارية.',
+    'إعمار المصريين للتسويق العقاري — نساعدك تختار العقار المناسب لحياتك واستثمارك، من خلال مجموعة مميزة من الوحدات السكنية والتجارية والإدارية.',
   icons: {
     icon: '/assets/image/Elmasryeen.jpeg',
     shortcut: '/assets/image/Elmasryeen.jpeg',
@@ -28,7 +28,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body suppressHydrationWarning className="min-h-full flex flex-col font-sans bg-[#F8F9FB] text-[#0F1D3A]">
+      <body suppressHydrationWarning className="min-h-full flex flex-col font-sans bg-[#F9F7F2] text-[#071022]">
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

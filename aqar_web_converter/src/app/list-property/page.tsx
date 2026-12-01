@@ -76,30 +76,30 @@ export default function ListPropertyPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F9FB]" dir="rtl">
+    <div className="min-h-screen flex flex-col bg-[#F9F7F2]" dir="rtl">
       <PublicNavbar content={content} />
 
-      <section className="bg-gradient-to-l from-[#0B1426] to-[#14274E] text-white py-14 px-4">
+      <section className="bg-[#071022] text-white pt-32 pb-16 px-5 sm:px-8 border-b border-[#C6A769]/20">
         <div className="max-w-4xl mx-auto">
-          <span className="inline-flex items-center gap-1.5 text-xs font-black text-[#C5A059] mb-2">
+          <span className="inline-flex items-center gap-1.5 text-xs font-black text-[#C6A769] tracking-widest mb-2.5">
             <Building2 className="w-4 h-4" />
             <span>خدمة التسويق العقاري للغير</span>
           </span>
-          <h1 className="text-3xl sm:text-4xl font-black mb-2">اطلب تسويق عقارك مع عمار المصريين</h1>
-          <p className="text-sm text-slate-300">
-            سجّل بيانات عقارك الآن، وسيتواصل معك فريقنا للمعاينة والتقييم والتسويق الاحترافي حتى إتمام الصفقة.
+          <h1 className="text-3xl sm:text-5xl font-black mb-3">اعرض عقارك مع إعمار المصريين</h1>
+          <p className="text-sm sm:text-base text-slate-300">
+            سجّل بيانات عقارك الآن، وسيتواصل معك فريق إعمار المصريين للتقييم والتصوير الاحترافي والتسويق حتى إتمام الصفقة.
           </p>
         </div>
       </section>
 
-      <main className="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-12">
-        <div className="bg-white rounded-3xl border border-slate-200 p-8 shadow-xs">
+      <main className="flex-1 max-w-4xl mx-auto w-full px-5 sm:px-8 py-14">
+        <div className="bg-white rounded-3xl border border-[#E6E0D4] p-8 sm:p-10 shadow-sm">
           {submitted ? (
             <div className="p-8 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-center space-y-2">
               <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
               <h2 className="text-lg font-black">تم تسجيل طلب تسويق العقار بنجاح!</h2>
               <p className="text-xs text-emerald-700">
-                تم حفظ الطلب مباشرة في لوحة إدارة عمار المصريين وسيتواصل معك فريق المبيعات خلال 24 ساعة.
+                تم حفظ الطلب مباشرة في لوحة إدارة إعمار المصريين وسيتواصل معك فريقنا خلال 24 ساعة.
               </p>
             </div>
           ) : (
@@ -119,7 +119,7 @@ export default function ListPropertyPage() {
                     minLength={2}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-[#C5A059]"
+                    className="w-full bg-[#F9F7F2] border border-[#E6E0D4] rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-[#C6A769]"
                   />
                 </div>
                 <div>
@@ -130,7 +130,7 @@ export default function ListPropertyPage() {
                     minLength={7}
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-[#C5A059]"
+                    className="w-full bg-[#F9F7F2] border border-[#E6E0D4] rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-[#C6A769]"
                   />
                 </div>
               </div>
@@ -141,7 +141,7 @@ export default function ListPropertyPage() {
                   <select
                     value={propertyType}
                     onChange={(e) => setPropertyType(e.target.value as RealEstateType)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-bold focus:outline-none focus:border-[#C5A059]"
+                    className="w-full bg-[#F9F7F2] border border-[#E6E0D4] rounded-2xl px-4 py-3 text-sm font-bold focus:outline-none focus:border-[#C6A769]"
                   >
                     {Object.entries(RealEstateTypeLabels).map(([k, label]) => (
                       <option key={k} value={k}>
@@ -155,7 +155,7 @@ export default function ListPropertyPage() {
                   <select
                     value={operationType}
                     onChange={(e) => setOperationType(e.target.value as OperationType)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-bold focus:outline-none focus:border-[#C5A059]"
+                    className="w-full bg-[#F9F7F2] border border-[#E6E0D4] rounded-2xl px-4 py-3 text-sm font-bold focus:outline-none focus:border-[#C6A769]"
                   >
                     <option value="sale">للبيع</option>
                     <option value="rent">للإيجار</option>
@@ -172,7 +172,7 @@ export default function ListPropertyPage() {
                     placeholder="مثال: القاهرة الجديدة - التجمع"
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-[#C5A059]"
+                    className="w-full bg-[#F9F7F2] border border-[#E6E0D4] rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-[#C6A769]"
                   />
                 </div>
                 <div>
@@ -182,7 +182,7 @@ export default function ListPropertyPage() {
                     min="0"
                     value={areaSqm}
                     onChange={(e) => setAreaSqm(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-[#C5A059]"
+                    className="w-full bg-[#F9F7F2] border border-[#E6E0D4] rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-[#C6A769]"
                   />
                 </div>
                 <div>
@@ -192,7 +192,7 @@ export default function ListPropertyPage() {
                     min="0"
                     value={askingPrice}
                     onChange={(e) => setAskingPrice(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-[#C5A059]"
+                    className="w-full bg-[#F9F7F2] border border-[#E6E0D4] rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-[#C6A769]"
                   />
                 </div>
               </div>
@@ -204,14 +204,14 @@ export default function ListPropertyPage() {
                   value={details}
                   onChange={(e) => setDetails(e.target.value)}
                   placeholder="عدد الغرف، الدور، التشطيب، المميزات..."
-                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-[#C5A059]"
+                  className="w-full bg-[#F9F7F2] border border-[#E6E0D4] rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-[#C6A769]"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-[#C5A059] hover:bg-[#D4B06A] text-[#081020] font-black text-sm inline-flex items-center justify-center gap-2 transition disabled:opacity-50"
+                className="w-full sm:w-auto px-9 py-4 rounded-full bg-[#C6A769] hover:bg-[#D8BE87] text-[#071022] font-black text-sm inline-flex items-center justify-center gap-2 transition disabled:opacity-50"
               >
                 <Send className="w-4 h-4" />
                 <span>{submitting ? 'جاري تسجيل الطلب...' : 'إرسال طلب تسويق العقار'}</span>

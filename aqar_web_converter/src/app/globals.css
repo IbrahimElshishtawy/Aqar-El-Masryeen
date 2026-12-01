@@ -1,28 +1,33 @@
 @import "tailwindcss";
 
 :root {
-  /* Amar El Masryeen Luxury Real Estate Palette: Navy, Gold, White */
-  --navy-950: #081020;
-  --navy-900: #0F1D3A;
-  --navy-800: #162952;
-  --gold-500: #C5A059;
-  --gold-400: #D6B574;
-  --gold-100: #F7F1E3;
+  /* Emaar El Masryeen Luxury Architectural Palette */
+  --obsidian: #0A0D14;
+  --navy-950: #071022;
+  --navy-900: #0D1B36;
+  --navy-800: #16294E;
+  --ivory: #F9F7F2;
+  --ivory-deep: #F1ECE1;
+  --gold-500: #C6A769;
+  --gold-400: #D8BE87;
+  --gold-600: #A68649;
   --surface: #FFFFFF;
-  --surface-muted: #F8F9FB;
-  --border-subtle: #E5E7EB;
+  --border-subtle: #E6E0D4;
 
-  --background: var(--surface-muted);
-  --foreground: var(--navy-900);
+  --background: var(--ivory);
+  --foreground: var(--navy-950);
 }
 
 @theme inline {
-  --color-navy-950: #081020;
-  --color-navy-900: #0F1D3A;
-  --color-navy-800: #162952;
-  --color-gold-500: #C5A059;
-  --color-gold-400: #D6B574;
-  --color-gold-100: #F7F1E3;
+  --color-obsidian: #0A0D14;
+  --color-navy-950: #071022;
+  --color-navy-900: #0D1B36;
+  --color-navy-800: #16294E;
+  --color-ivory: #F9F7F2;
+  --color-ivory-deep: #F1ECE1;
+  --color-gold-500: #C6A769;
+  --color-gold-400: #D8BE87;
+  --color-gold-600: #A68649;
 
   --font-sans: 'Cairo', system-ui, -apple-system, sans-serif;
 }
@@ -35,24 +40,76 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
 }
 
+/* Luxury Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #EEF1F6;
+  background: #F1ECE1;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #C5A059;
+  background: #C6A769;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #0F1D3A;
+  background: #071022;
+}
+
+/* Hide scrollbar for horizontal cinematic galleries */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Subtle Cinematic Keyframes */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slowKenBurns {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.07);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-ken-burns {
+  animation: slowKenBurns 22s ease-out infinite alternate;
+}
+
+/* Respect User Reduced Motion Preference */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-fade-in-up,
+  .animate-ken-burns {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 @media print {

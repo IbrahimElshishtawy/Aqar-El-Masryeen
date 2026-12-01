@@ -86,7 +86,7 @@ function AppShellInner({ title, subtitle, children, actions }: AppShellProps) {
             <Building2 className="w-6 h-6 text-[#C5A059]" />
           </div>
           <div>
-            <h2 className="text-base font-black text-white leading-tight">عمار المصريين</h2>
+            <h2 className="text-base font-black text-white leading-tight">إعمار المصريين</h2>
             <p className="text-[10px] text-[#C5A059] font-bold">نظام الإدارة والمحاسبة</p>
           </div>
         </div>

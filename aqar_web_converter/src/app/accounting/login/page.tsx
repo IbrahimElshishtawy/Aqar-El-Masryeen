@@ -106,7 +106,7 @@ function LoginFormContent() {
             <Building2 className="w-5 h-5 text-[#C5A059]" />
           </div>
           <div>
-            <span className="text-lg font-black text-white block leading-tight">عمار المصريين</span>
+            <span className="text-lg font-black text-white block leading-tight">إعمار المصريين</span>
             <span className="text-[11px] font-semibold text-[#C5A059]">بوابة الإدارة والمحاسبة</span>
           </div>
         </Link>
@@ -211,7 +211,7 @@ function LoginFormContent() {
       </main>
 
       <footer className="p-6 text-center text-[11px] text-slate-400">
-        جميع الحقوق محفوظة لشركة عمار المصريين للتسويق العقاري © {new Date().getFullYear()}
+        جميع الحقوق محفوظة لشركة إعمار المصريين للتسويق العقاري © {new Date().getFullYear()}
       </footer>
     </div>
   );
