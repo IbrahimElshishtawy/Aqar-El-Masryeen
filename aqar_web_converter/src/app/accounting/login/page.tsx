@@ -102,8 +102,13 @@ function LoginFormContent() {
       {/* Top Navbar */}
       <header className="p-6 flex items-center justify-between max-w-6xl mx-auto w-full">
         <Link href="/" className="flex items-center gap-3 group">
-          <div className="w-11 h-11 rounded-xl bg-[#16284D] border border-[#C5A059]/40 flex items-center justify-center shadow-lg">
-            <Building2 className="w-5 h-5 text-[#C5A059]" />
+          <div className="w-11 h-11 rounded-xl overflow-hidden bg-white border border-[#C5A059]/60 flex items-center justify-center shadow-lg shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/image/Elmasryeen.jpeg"
+              alt="شعار إعمار المصريين"
+              className="w-full h-full object-cover"
+            />
           </div>
           <div>
             <span className="text-lg font-black text-white block leading-tight">إعمار المصريين</span>

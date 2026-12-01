@@ -50,8 +50,13 @@ export function PublicNavbar({
       <div className="max-w-7xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-4">
         {/* Luxury Brand Emblem */}
         <Link href="/" className="flex items-center gap-3.5 shrink-0 group">
-          <div className="w-11 h-11 rounded-full bg-[#0A0D14]/80 border border-[#C6A769]/70 flex items-center justify-center shadow-lg transition-transform duration-500 group-hover:scale-105">
-            <span className="text-[#C6A769] font-black text-base tracking-tight">إم</span>
+          <div className="w-12 h-12 rounded-xl overflow-hidden bg-white border border-[#C6A769]/70 flex items-center justify-center shadow-lg transition-transform duration-500 group-hover:scale-105 shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/image/Elmasryeen.jpeg"
+              alt="شعار إعمار المصريين"
+              className="w-full h-full object-cover"
+            />
           </div>
           <div>
             <span className="text-lg font-black text-white block leading-none tracking-tight">

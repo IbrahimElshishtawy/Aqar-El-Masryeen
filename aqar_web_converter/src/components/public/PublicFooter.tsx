@@ -19,8 +19,14 @@ export function PublicFooter({ content = DEFAULT_WEBSITE_CONTENT }: PublicFooter
             {/* Brand Column */}
             <div className="lg:col-span-4 space-y-5">
               <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-full bg-[#071022] border border-[#C6A769]/70 flex items-center justify-center">
-                  <span className="text-[#C6A769] font-black text-base">إم</span>
+                <div className="w-12 h-12 rounded-xl overflow-hidden bg-white border border-[#C6A769]/70 flex items-center justify-center shrink-0">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/assets/image/Elmasryeen.jpeg"
+                    alt="شعار إعمار المصريين"
+                    loading="lazy"
+                    className="w-full h-full object-cover"
+                  />
                 </div>
                 <div>
                   <h3 className="text-xl font-black text-white leading-none">إعمار المصريين</h3>

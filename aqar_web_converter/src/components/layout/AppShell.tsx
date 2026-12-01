@@ -82,8 +82,13 @@ function AppShellInner({ title, subtitle, children, actions }: AppShellProps) {
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex w-72 flex-col bg-[#0B1426] border-l border-white/10 p-5 shrink-0 sticky top-0 h-screen overflow-y-auto text-slate-100">
         <div className="flex items-center gap-3 pb-5 border-b border-white/10">
-          <div className="w-11 h-11 rounded-xl bg-[#142547] border border-[#C5A059]/50 flex items-center justify-center shadow">
-            <Building2 className="w-6 h-6 text-[#C5A059]" />
+          <div className="w-11 h-11 rounded-xl overflow-hidden bg-white border border-[#C5A059]/60 flex items-center justify-center shadow shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/image/Elmasryeen.jpeg"
+              alt="شعار إعمار المصريين"
+              className="w-full h-full object-cover"
+            />
           </div>
           <div>
             <h2 className="text-base font-black text-white leading-tight">إعمار المصريين</h2>
