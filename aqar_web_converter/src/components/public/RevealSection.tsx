@@ -17,8 +17,8 @@ export function RevealSection({ children, className = '', delayMs = 0 }: RevealS
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
-      setVisible(true);
-      return;
+      const id = window.requestAnimationFrame(() => setVisible(true));
+      return () => window.cancelAnimationFrame(id);
     }
 
     const el = ref.current;

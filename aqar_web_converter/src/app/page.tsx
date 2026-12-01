@@ -73,12 +73,13 @@ export default function HomePage() {
 
   useEffect(() => {
     // Load hero video only on non-mobile screens without reduced-motion or save-data
+    let rafId = 0;
     if (typeof window !== 'undefined') {
       const isDesktop = window.matchMedia('(min-width: 768px)').matches;
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const conn = (navigator as unknown as { connection?: { saveData?: boolean } }).connection;
       if (isDesktop && !reducedMotion && !conn?.saveData) {
-        setEnableHeroVideo(true);
+        rafId = window.requestAnimationFrame(() => setEnableHeroVideo(true));
       }
     }
 
@@ -93,6 +94,7 @@ export default function HomePage() {
     );
     return () => {
       mounted = false;
+      if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, []);
 

@@ -373,7 +373,7 @@ export default function DashboardPropertiesPage() {
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-slate-400">
                     <Building2 className="w-8 h-8 mx-auto mb-2 text-slate-300" />
-                    لا توجد عقارات مسجلة بعد. اضغط على "إضافة عقار جديد" للبدء.
+                    لا توجد عقارات مسجلة بعد. اضغط على &ldquo;إضافة عقار جديد&rdquo; للبدء.
                   </td>
                 </tr>
               )}

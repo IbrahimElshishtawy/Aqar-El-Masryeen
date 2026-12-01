@@ -4,7 +4,6 @@ import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
-  Building2,
   Lock,
   Mail,
   ShieldCheck,
@@ -68,11 +67,7 @@ function LoginFormContent() {
     }
   }, [authLoading, isAuthorized, redirectPath, router]);
 
-  useEffect(() => {
-    if (authError) {
-      setError(authError);
-    }
-  }, [authError]);
+  const displayedError = error || authError || '';
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -140,10 +135,10 @@ function LoginFormContent() {
             </p>
           </div>
 
-          {error && (
+          {displayedError && (
             <div className="mb-5 p-3.5 rounded-2xl bg-rose-950/70 border border-rose-500/40 text-rose-200 text-xs flex items-start gap-2.5">
               <AlertCircle className="w-4 h-4 shrink-0 text-rose-400 mt-0.5" />
-              <span>{error}</span>
+              <span>{displayedError}</span>
             </div>
           )}
 

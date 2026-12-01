@@ -55,8 +55,14 @@ function PartnerStatementContent() {
     const partnerTxs = transactions.filter(
       (t) => t.partnerId === partnerId && t.status !== 'reversed'
     );
-    let running = 0;
-    return partnerTxs.map((tx) => {
+    return partnerTxs.reduce<
+      Array<{
+        tx: FinancialTransaction;
+        debit: number;
+        credit: number;
+        runningBalance: number;
+      }>
+    >((acc, tx) => {
       const isCredit = [
         'partner_contribution',
         'expense',
@@ -67,15 +73,17 @@ function PartnerStatementContent() {
       const isDebit = ['partner_withdrawal', 'partner_settlement', 'debt_booking'].includes(tx.type);
       const credit = isCredit ? tx.amountPiasters : 0;
       const debit = isDebit ? tx.amountPiasters : 0;
-      running += credit - debit;
+      const prevRunning = acc.length > 0 ? acc[acc.length - 1].runningBalance : 0;
+      const computedRunning = prevRunning + credit - debit;
 
-      return {
+      acc.push({
         tx,
         debit,
         credit,
-        runningBalance: tx.partnerBalanceAfterPiasters ?? running,
-      };
-    });
+        runningBalance: tx.partnerBalanceAfterPiasters ?? computedRunning,
+      });
+      return acc;
+    }, []);
   }, [transactions, partnerId]);
 
   const handleExportExcel = () => {
