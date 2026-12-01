@@ -98,14 +98,29 @@ async function upsertStaffUser({ email, password, fullName, role, partnerId, sha
 }
 
 async function main() {
+  const adminEmail = process.env.ADMIN_EMAIL;
+  const adminPassword = process.env.ADMIN_PASSWORD;
   const p1Email = process.env.PARTNER1_EMAIL;
   const p1Password = process.env.PARTNER1_PASSWORD;
   const p2Email = process.env.PARTNER2_EMAIL;
   const p2Password = process.env.PARTNER2_PASSWORD;
 
   if (!p1Email || !p1Password || !p2Email || !p2Password) {
-    console.error('Please set PARTNER1_EMAIL, PARTNER1_PASSWORD, PARTNER2_EMAIL, PARTNER2_PASSWORD env vars.');
+    console.error(
+      'Please set PARTNER1_EMAIL, PARTNER1_PASSWORD, PARTNER2_EMAIL, PARTNER2_PASSWORD (and optionally ADMIN_EMAIL, ADMIN_PASSWORD) env vars.'
+    );
     process.exit(1);
+  }
+
+  if (adminEmail && adminPassword) {
+    await upsertStaffUser({
+      email: adminEmail,
+      password: adminPassword,
+      fullName: process.env.ADMIN_NAME || 'إدارة النظام (Admin)',
+      role: 'admin',
+      partnerId: '',
+      sharePercent: 0,
+    });
   }
 
   await upsertStaffUser({
