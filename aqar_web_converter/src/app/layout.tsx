@@ -1,9 +1,16 @@
-import type { Metadata } from "next";
-import "./globals.css";
+import type { Metadata } from 'next';
+import './globals.css';
+import { AuthProvider } from '@/hooks/useAuth';
 
 export const metadata: Metadata = {
-  title: "عقار المصريين | El Masryeen - الصرح العقاري الذكي ونظام المحاسبة",
-  description: "منصة عقار المصريين: واجهة معمارية راقية، حاسبة الأقساط، وبوابة إدارة المحاسبة العقارية الاحترافية",
+  title: 'عمار المصريين للتسويق العقاري | بيع وشراء وتأجير وتسويق العقارات',
+  description:
+    'شركة عمار المصريين للتسويق العقاري — شريكك الموثوق لبيع وشراء وتأجير الشقق السكنية والمحلات التجارية والأراضي والمكاتب الإدارية والوحدات الاستثمارية.',
+  icons: {
+    icon: '/assets/image/Elmasryeen.jpeg',
+    shortcut: '/assets/image/Elmasryeen.jpeg',
+    apple: '/assets/image/Elmasryeen.jpeg',
+  },
 };
 
 export default function RootLayout({
@@ -17,12 +24,12 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Newsreader:ital,opsz,wght@0,6..72,300..800;1,6..72,300..800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-full flex flex-col font-sans bg-[#F4F4F2] text-[#242424]">
-        {children}
+      <body suppressHydrationWarning className="min-h-full flex flex-col font-sans bg-[#F8F9FB] text-[#0F1D3A]">
+        <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
   );

@@ -1,0 +1,66 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAuthorizedStaff() {
+      return isSignedIn()
+        && request.auth.token.role in ['admin', 'partner_1', 'partner_2'];
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.role == 'admin';
+    }
+
+    function isValidImage() {
+      return request.resource.contentType.matches('image/(jpeg|jpg|png|webp|gif)')
+        && request.resource.size <= 10 * 1024 * 1024; // 10 MB
+    }
+
+    function isValidVideo() {
+      return request.resource.contentType.matches('video/(mp4|webm|quicktime)')
+        && request.resource.size <= 100 * 1024 * 1024; // 100 MB
+    }
+
+    function isValidDocument() {
+      return (request.resource.contentType.matches('image/(jpeg|jpg|png|webp)')
+          || request.resource.contentType == 'application/pdf')
+        && request.resource.size <= 20 * 1024 * 1024; // 20 MB
+    }
+
+    // Public marketing media (property galleries, hero banners, website CMS assets)
+    match /public/properties/{propertyId}/{fileName} {
+      allow read: if true;
+      allow create, update: if isAuthorizedStaff() && (isValidImage() || isValidVideo());
+      allow delete: if isAuthorizedStaff();
+    }
+
+    match /public/website/{fileName} {
+      allow read: if true;
+      allow create, update: if isAuthorizedStaff() && isValidImage();
+      allow delete: if isAuthorizedStaff();
+    }
+
+    // Private financial receipts (immutable once uploaded — no delete by non-admin)
+    match /private/receipts/{txId}/{fileName} {
+      allow read: if isAuthorizedStaff();
+      allow create: if isAuthorizedStaff() && isValidDocument();
+      allow update, delete: if false;
+    }
+
+    // Private contracts, property legal documents, deal files
+    match /private/documents/{entityType}/{entityId}/{fileName} {
+      allow read: if isAuthorizedStaff();
+      allow create: if isAuthorizedStaff() && isValidDocument();
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // Default deny everything else
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

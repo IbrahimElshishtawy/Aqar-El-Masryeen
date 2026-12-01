@@ -1,68 +1,68 @@
 @import "tailwindcss";
 
 :root {
-  /* Architectural Prestige Editorial Palette */
-  --primary: #242424;
-  --secondary: #777777;
-  --tertiary: #A89F91;
-  --neutral: #F4F4F2;
-  --neutral-surface: #FFFFFF;
-  --neutral-border: #E2DFD8;
-  --neutral-muted: #EBE8E1;
+  /* Amar El Masryeen Luxury Real Estate Palette: Navy, Gold, White */
+  --navy-950: #081020;
+  --navy-900: #0F1D3A;
+  --navy-800: #162952;
+  --gold-500: #C5A059;
+  --gold-400: #D6B574;
+  --gold-100: #F7F1E3;
+  --surface: #FFFFFF;
+  --surface-muted: #F8F9FB;
+  --border-subtle: #E5E7EB;
 
-  --dark-surface: #1E1E1E;
-  --dark-card: #242424;
-  --dark-border: #333333;
-
-  --background: var(--neutral);
-  --foreground: var(--primary);
+  --background: var(--surface-muted);
+  --foreground: var(--navy-900);
 }
 
 @theme inline {
-  --color-primary: #242424;
-  --color-secondary: #777777;
-  --color-tertiary: #A89F91;
-  --color-neutral: #F4F4F2;
-  --color-editorial-border: #E2DFD8;
-  --color-editorial-muted: #EBE8E1;
+  --color-navy-950: #081020;
+  --color-navy-900: #0F1D3A;
+  --color-navy-800: #162952;
+  --color-gold-500: #C5A059;
+  --color-gold-400: #D6B574;
+  --color-gold-100: #F7F1E3;
 
-  --font-serif: 'Newsreader', Georgia, serif;
-  --font-sans: 'Cairo', 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-display: 'Newsreader', 'Cairo', serif;
+  --font-sans: 'Cairo', system-ui, -apple-system, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background-color: var(--neutral);
-  color: var(--primary);
-  font-family: 'Cairo', 'Plus Jakarta Sans', system-ui, sans-serif;
-  letter-spacing: -0.01em;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: 'Cairo', system-ui, -apple-system, sans-serif;
 }
 
-/* Custom Editorial Architectural Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #EBE8E1;
+  background: #EEF1F6;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #A89F91;
+  background: #C5A059;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #777777;
+  background: #0F1D3A;
 }
 
-/* Editorial Serif Class */
-.font-editorial {
-  font-family: var(--font-newsreader), Georgia, serif;
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
 }
-
-.font-editorial-ar {
-  font-family: var(--font-newsreader), var(--font-cairo), serif;
-}
-

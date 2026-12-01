@@ -1,0 +1,574 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — "عمار المصريين للتسويق العقاري" (Aqar El Masryeen)
+// ===============================================================
+//
+// Roles (managed exclusively by Cloud Functions / Admin SDK):
+//   - 'admin'
+//   - 'partner_1'
+//   - 'partner_2'
+//
+// Collection: users/{uid}
+//   - role: string ('admin' | 'partner_1' | 'partner_2') [server-managed]
+//   - isActive: bool [server-managed]
+//   - email, fullName, phone, partnerId, createdAt, updatedAt [server-managed]
+//   Access: Self or authorized staff read; NO client writes.
+//
+// Collection: partners/{partnerId}
+//   Access: Authorized staff read; Cloud Functions only writes.
+//
+// Collection: partnerBalances/{partnerId}
+//   Access: Authorized staff read; Cloud Functions atomic writes only.
+//
+// Collection: partnershipAgreements/{agreementId}
+//   Access: Authorized staff read; Cloud Functions only writes.
+//
+// Collection: publicProperties/{propertyId}
+//   - title: string (required, 1..200 chars)
+//   - pricePiasters: int (required, >= 0)
+//   - isPublished: bool (required)
+//   - Optional bounded metadata: description, location, city, district, slug,
+//     status, category, images (list <= 30), features (list <= 50), areaSqm,
+//     bedrooms, bathrooms, floor, createdAt (immutable), updatedAt
+//   Access: Public read when isPublished == true; staff read/create/update; admin delete.
+//
+// Collection: properties/{propertyId} (internal financial & ownership records)
+//   Access: Authorized staff read/create/update; admin delete.
+//
+// Collection: units/{unitId}
+//   Access: Authorized staff read/create/update; admin delete.
+//
+// Collection: clients/{clientId}
+//   Access: Authorized staff read/create/update; admin delete.
+//
+// Collection: owners/{ownerId}
+//   Access: Authorized staff read/create/update; admin delete.
+//
+// Collection: deals/{dealId}
+//   Access: Authorized staff read; Cloud Functions Transactions only writes.
+//
+// Collection: installments/{installmentId}
+//   Access: Authorized staff read; Cloud Functions only writes.
+//
+// Collection: installmentPayments/{paymentId}
+//   Access: Authorized staff read; Cloud Functions only writes.
+//
+// Collection: financialAccounts/{accountId}
+//   Access: Authorized staff read; Cloud Functions only writes.
+//
+// Collection: financialTransactions/{txId} (immutable financial ledger)
+//   Access: Authorized staff read; Cloud Functions only writes.
+//
+// Collection: expenses/{expenseId}
+//   Access: Authorized staff read; Cloud Functions only writes.
+//
+// Collection: receipts/{receiptId}
+//   - uploadedBy: string (required, must equal request.auth.uid)
+//   Access: Authorized staff read & create (append-only); NO update/delete.
+//
+// Collection: documents/{docId}
+//   - uploadedBy: string (required, must equal request.auth.uid)
+//   Access: Authorized staff read & create (append-only); NO update/delete.
+//
+// Collection: websiteContent/{docId}
+//   Access: Public read (non-PII marketing content); staff create/update; admin delete.
+//
+// Collection: contactRequests/{requestId}
+//   - name: string (required, 2..120 chars)
+//   - phone: string (required, 7..30 chars)
+//   - type: string (required, 'contact' | 'marketing_request' | 'property_inquiry')
+//   - status: string (required, 'new' on create; workflow statuses on staff update)
+//   - createdAt: timestamp (required, immutable)
+//   - Optional bounded fields: email, message, propertyId, propertyTitle, source,
+//     preferredTime, budget, assignedTo, internalNotes, updatedAt, updatedBy, resolvedAt
+//   Access: Public create (strictly validated); staff read/update; admin delete.
+//
+// Collection: auditLogs/{logId}
+//   Access: Authorized staff read; Cloud Functions only writes.
+//
+// Collection: idempotencyKeys/{key}
+//   Access: Server-only (Admin SDK / Cloud Functions); NO client read or write.
+//
+// Collection: systemSettings/{settingId}
+//   Access: Authorized staff read; admin write.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Authentication & Role-Based Access Control (RBAC) Helpers
+    // ===============================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function isAuthorizedStaff() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        userDoc().data.isActive == true &&
+        userDoc().data.role in ['admin', 'partner_1', 'partner_2'];
+    }
+
+    function isAdmin() {
+      return isAuthorizedStaff() && userDoc().data.role == 'admin';
+    }
+
+    // ===============================================================
+    // Generic Validation & Immutability Helpers
+    // ===============================================================
+
+    function isNonEmptyString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is string &&
+          data[field].size() >= minLen &&
+          data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalNonNegativeInt(data, field, maxVal) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is int && data[field] >= 0 && data[field] <= maxVal);
+    }
+
+    function isValidOptionalNonNegativeNumber(data, field, maxVal) {
+      return !(field in data) ||
+        data[field] == null ||
+        ((data[field] is int || data[field] is float) &&
+          data[field] >= 0 &&
+          data[field] <= maxVal);
+    }
+
+    function isValidOptionalList(data, field, maxSize) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is list && data[field].size() <= maxSize);
+    }
+
+    function isValidOptionalTimestamp(data, field) {
+      return !(field in data) ||
+        data[field] == null ||
+        data[field] is timestamp;
+    }
+
+    function isValidOptionalUrl(data, field) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is string &&
+          data[field].size() <= 2048 &&
+          (data[field].matches('^https://.*') || data[field].matches('^http://.*')));
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isCreatedAtImmutable() {
+      return !('createdAt' in resource.data) ||
+        (('createdAt' in request.resource.data) &&
+          request.resource.data.createdAt == resource.data.createdAt);
+    }
+
+    function isCreatedByImmutable() {
+      return !('createdBy' in resource.data) ||
+        (('createdBy' in request.resource.data) &&
+          request.resource.data.createdBy == resource.data.createdBy);
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update rules)
+    // ===============================================================
+
+    function isValidPublicProperty(data) {
+      return data.keys().size() <= 60 &&
+        data.title is string &&
+        data.title.size() > 0 &&
+        data.title.size() <= 200 &&
+        data.pricePiasters is int &&
+        data.pricePiasters >= 0 &&
+        data.pricePiasters <= 100000000000000 &&
+        data.isPublished is bool &&
+        isValidOptionalString(data, 'description', 0, 10000) &&
+        isValidOptionalString(data, 'location', 0, 300) &&
+        isValidOptionalString(data, 'city', 0, 100) &&
+        isValidOptionalString(data, 'district', 0, 100) &&
+        isValidOptionalString(data, 'slug', 1, 200) &&
+        isValidOptionalString(data, 'status', 1, 50) &&
+        isValidOptionalString(data, 'category', 1, 100) &&
+        isValidOptionalList(data, 'images', 30) &&
+        isValidOptionalList(data, 'features', 50) &&
+        isValidOptionalNonNegativeNumber(data, 'areaSqm', 1000000) &&
+        isValidOptionalNonNegativeInt(data, 'bedrooms', 100) &&
+        isValidOptionalNonNegativeInt(data, 'bathrooms', 100) &&
+        isValidOptionalTimestamp(data, 'createdAt') &&
+        isValidOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidInternalProperty(data) {
+      return data.keys().size() > 0 &&
+        data.keys().size() <= 80 &&
+        isValidOptionalString(data, 'name', 1, 200) &&
+        isValidOptionalString(data, 'title', 1, 200) &&
+        isValidOptionalString(data, 'address', 0, 500) &&
+        isValidOptionalString(data, 'location', 0, 500) &&
+        isValidOptionalString(data, 'status', 1, 50) &&
+        isValidOptionalString(data, 'notes', 0, 10000) &&
+        isValidOptionalString(data, 'internalNotes', 0, 10000) &&
+        isValidOptionalNonNegativeInt(data, 'purchasePricePiasters', 100000000000000) &&
+        isValidOptionalNonNegativeInt(data, 'totalPricePiasters', 100000000000000) &&
+        isValidOptionalTimestamp(data, 'createdAt') &&
+        isValidOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidUnit(data) {
+      return data.keys().size() > 0 &&
+        data.keys().size() <= 60 &&
+        isValidOptionalString(data, 'propertyId', 1, 128) &&
+        isValidOptionalString(data, 'unitNumber', 1, 50) &&
+        isValidOptionalString(data, 'title', 1, 200) &&
+        isValidOptionalString(data, 'type', 1, 50) &&
+        isValidOptionalString(data, 'status', 1, 50) &&
+        isValidOptionalNonNegativeInt(data, 'pricePiasters', 100000000000000) &&
+        isValidOptionalNonNegativeNumber(data, 'areaSqm', 1000000) &&
+        isValidOptionalString(data, 'notes', 0, 5000) &&
+        isValidOptionalTimestamp(data, 'createdAt') &&
+        isValidOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidClient(data) {
+      return data.keys().size() > 0 &&
+        data.keys().size() <= 50 &&
+        isValidOptionalString(data, 'name', 1, 150) &&
+        isValidOptionalString(data, 'fullName', 1, 150) &&
+        isValidOptionalString(data, 'phone', 5, 30) &&
+        isValidOptionalString(data, 'email', 0, 150) &&
+        isValidOptionalString(data, 'nationalId', 0, 50) &&
+        isValidOptionalString(data, 'address', 0, 500) &&
+        isValidOptionalString(data, 'notes', 0, 5000) &&
+        isValidOptionalTimestamp(data, 'createdAt') &&
+        isValidOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidOwner(data) {
+      return data.keys().size() > 0 &&
+        data.keys().size() <= 50 &&
+        isValidOptionalString(data, 'name', 1, 150) &&
+        isValidOptionalString(data, 'fullName', 1, 150) &&
+        isValidOptionalString(data, 'phone', 5, 30) &&
+        isValidOptionalString(data, 'email', 0, 150) &&
+        isValidOptionalString(data, 'nationalId', 0, 50) &&
+        isValidOptionalString(data, 'address', 0, 500) &&
+        isValidOptionalString(data, 'notes', 0, 5000) &&
+        isValidOptionalTimestamp(data, 'createdAt') &&
+        isValidOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidReceipt(data) {
+      return data.keys().size() <= 30 &&
+        data.uploadedBy is string &&
+        data.uploadedBy == request.auth.uid &&
+        isValidOptionalUrl(data, 'fileUrl') &&
+        isValidOptionalString(data, 'storagePath', 1, 500) &&
+        isValidOptionalString(data, 'fileName', 1, 255) &&
+        isValidOptionalString(data, 'mimeType', 1, 100) &&
+        isValidOptionalNonNegativeInt(data, 'sizeBytes', 52428800) &&
+        isValidOptionalString(data, 'dealId', 1, 128) &&
+        isValidOptionalString(data, 'paymentId', 1, 128) &&
+        isValidOptionalString(data, 'expenseId', 1, 128) &&
+        isValidOptionalString(data, 'notes', 0, 2000) &&
+        isValidOptionalTimestamp(data, 'createdAt');
+    }
+
+    function isValidDocument(data) {
+      return data.keys().size() <= 30 &&
+        data.uploadedBy is string &&
+        data.uploadedBy == request.auth.uid &&
+        isValidOptionalString(data, 'title', 1, 200) &&
+        isValidOptionalUrl(data, 'fileUrl') &&
+        isValidOptionalString(data, 'storagePath', 1, 500) &&
+        isValidOptionalString(data, 'fileName', 1, 255) &&
+        isValidOptionalString(data, 'mimeType', 1, 100) &&
+        isValidOptionalNonNegativeInt(data, 'sizeBytes', 52428800) &&
+        isValidOptionalString(data, 'entityType', 1, 50) &&
+        isValidOptionalString(data, 'entityId', 1, 128) &&
+        isValidOptionalString(data, 'notes', 0, 2000) &&
+        isValidOptionalTimestamp(data, 'createdAt');
+    }
+
+    function isValidWebsiteContent(data) {
+      return data.keys().size() > 0 &&
+        data.keys().size() <= 60 &&
+        isValidOptionalString(data, 'title', 0, 300) &&
+        isValidOptionalString(data, 'subtitle', 0, 500) &&
+        isValidOptionalString(data, 'body', 0, 20000) &&
+        isValidOptionalString(data, 'section', 1, 100) &&
+        isValidOptionalTimestamp(data, 'createdAt') &&
+        isValidOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidContactRequestCreate(data) {
+      return data.keys().hasAll(['name', 'phone', 'type', 'status', 'createdAt']) &&
+        data.keys().hasOnly([
+          'name', 'phone', 'email', 'message', 'propertyId', 'propertyTitle',
+          'type', 'status', 'createdAt', 'source', 'preferredTime', 'budget'
+        ]) &&
+        isNonEmptyString(data.name, 2, 120) &&
+        isNonEmptyString(data.phone, 7, 30) &&
+        data.type in ['contact', 'marketing_request', 'property_inquiry'] &&
+        data.status == 'new' &&
+        data.createdAt is timestamp &&
+        isValidOptionalString(data, 'email', 0, 150) &&
+        isValidOptionalString(data, 'message', 0, 2000) &&
+        isValidOptionalString(data, 'propertyId', 0, 128) &&
+        isValidOptionalString(data, 'propertyTitle', 0, 200) &&
+        isValidOptionalString(data, 'source', 0, 100) &&
+        isValidOptionalString(data, 'preferredTime', 0, 100) &&
+        isValidOptionalString(data, 'budget', 0, 100);
+    }
+
+    function isValidContactRequestUpdate(data) {
+      return data.keys().hasAll(['name', 'phone', 'type', 'status', 'createdAt']) &&
+        data.keys().size() <= 30 &&
+        isNonEmptyString(data.name, 2, 120) &&
+        isNonEmptyString(data.phone, 7, 30) &&
+        data.type in ['contact', 'marketing_request', 'property_inquiry'] &&
+        data.status in ['new', 'in_progress', 'contacted', 'qualified', 'closed', 'archived', 'spam'] &&
+        data.createdAt is timestamp &&
+        isValidOptionalString(data, 'email', 0, 150) &&
+        isValidOptionalString(data, 'message', 0, 2000) &&
+        isValidOptionalString(data, 'propertyId', 0, 128) &&
+        isValidOptionalString(data, 'propertyTitle', 0, 200) &&
+        isValidOptionalString(data, 'source', 0, 100) &&
+        isValidOptionalString(data, 'preferredTime', 0, 100) &&
+        isValidOptionalString(data, 'budget', 0, 100) &&
+        isValidOptionalString(data, 'assignedTo', 0, 128) &&
+        isValidOptionalString(data, 'internalNotes', 0, 5000) &&
+        isValidOptionalString(data, 'updatedBy', 0, 128) &&
+        isValidOptionalTimestamp(data, 'updatedAt') &&
+        isValidOptionalTimestamp(data, 'resolvedAt');
+    }
+
+    function isValidSystemSetting(data) {
+      return data.keys().size() > 0 &&
+        data.keys().size() <= 60 &&
+        isValidOptionalTimestamp(data, 'createdAt') &&
+        isValidOptionalTimestamp(data, 'updatedAt');
+    }
+
+    // ===============================================================
+    // Identity & Partnership Collections (Server-Managed Writes)
+    // ===============================================================
+
+    // Users: All user creation & role assignment happen exclusively in
+    // Cloud Functions / Admin SDK — no self-registration or role escalation.
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAuthorizedStaff());
+      allow write: if false;
+    }
+
+    // Partners metadata: Read-only for staff; managed by Cloud Functions.
+    match /partners/{partnerId} {
+      allow read: if isAuthorizedStaff();
+      allow write: if false;
+    }
+
+    // Partner balances: Updated atomically by Cloud Functions only.
+    match /partnerBalances/{partnerId} {
+      allow read: if isAuthorizedStaff();
+      allow write: if false;
+    }
+
+    // Partnership agreements: Read-only for staff; managed by Cloud Functions.
+    match /partnershipAgreements/{agreementId} {
+      allow read: if isAuthorizedStaff();
+      allow write: if false;
+    }
+
+    // ===============================================================
+    // Real Estate Inventory & CRM Collections
+    // ===============================================================
+
+    // Public property catalog: Published listings readable by anyone;
+    // unpublished drafts readable only by authorized staff.
+    match /publicProperties/{propertyId} {
+      allow read: if resource.data.isPublished == true || isAuthorizedStaff();
+      allow create: if isAuthorizedStaff() && isValidPublicProperty(request.resource.data);
+      allow update: if isAuthorizedStaff() &&
+        isValidPublicProperty(request.resource.data) &&
+        isCreatedAtImmutable() &&
+        isCreatedByImmutable();
+      allow delete: if isAdmin();
+    }
+
+    // Internal properties (financials, partner ownership ratios, purchase price, internal notes).
+    match /properties/{propertyId} {
+      allow read: if isAuthorizedStaff();
+      allow create: if isAuthorizedStaff() && isValidInternalProperty(request.resource.data);
+      allow update: if isAuthorizedStaff() &&
+        isValidInternalProperty(request.resource.data) &&
+        isCreatedAtImmutable() &&
+        isCreatedByImmutable();
+      allow delete: if isAdmin();
+    }
+
+    // Property units inventory.
+    match /units/{unitId} {
+      allow read: if isAuthorizedStaff();
+      allow create: if isAuthorizedStaff() && isValidUnit(request.resource.data);
+      allow update: if isAuthorizedStaff() &&
+        isValidUnit(request.resource.data) &&
+        isCreatedAtImmutable() &&
+        isCreatedByImmutable();
+      allow delete: if isAdmin();
+    }
+
+    // Clients CRM.
+    match /clients/{clientId} {
+      allow read: if isAuthorizedStaff();
+      allow create: if isAuthorizedStaff() && isValidClient(request.resource.data);
+      allow update: if isAuthorizedStaff() &&
+        isValidClient(request.resource.data) &&
+        isCreatedAtImmutable() &&
+        isCreatedByImmutable();
+      allow delete: if isAdmin();
+    }
+
+    // Property owners CRM.
+    match /owners/{ownerId} {
+      allow read: if isAuthorizedStaff();
+      allow create: if isAuthorizedStaff() && isValidOwner(request.resource.data);
+      allow update: if isAuthorizedStaff() &&
+        isValidOwner(request.resource.data) &&
+        isCreatedAtImmutable() &&
+        isCreatedByImmutable();
+      allow delete: if isAdmin();
+    }
+
+    // ===============================================================
+    // Financial & Transactional Ledger Collections (Cloud Functions Only)
+    // ===============================================================
+
+    // Deals: Created and updated via Cloud Functions Transactions only.
+    match /deals/{dealId} {
+      allow read: if isAuthorizedStaff();
+      allow write: if false;
+    }
+
+    // Installment schedules: Managed by Cloud Functions only.
+    match /installments/{installmentId} {
+      allow read: if isAuthorizedStaff();
+      allow write: if false;
+    }
+
+    // Installment payments: Managed by Cloud Functions only.
+    match /installmentPayments/{paymentId} {
+      allow read: if isAuthorizedStaff();
+      allow write: if false;
+    }
+
+    // Financial accounts (cash/bank treasuries): Managed by Cloud Functions only.
+    match /financialAccounts/{accountId} {
+      allow read: if isAuthorizedStaff();
+      allow write: if false;
+    }
+
+    // Immutable financial ledger: Cloud Functions only.
+    match /financialTransactions/{txId} {
+      allow read: if isAuthorizedStaff();
+      allow write: if false;
+    }
+
+    // Expenses: Managed by Cloud Functions only.
+    match /expenses/{expenseId} {
+      allow read: if isAuthorizedStaff();
+      allow write: if false;
+    }
+
+    // ===============================================================
+    // Append-Only Media & Document Records
+    // ===============================================================
+
+    // Receipts: Staff can read and upload (bound to their own UID); immutable afterward.
+    match /receipts/{receiptId} {
+      allow read: if isAuthorizedStaff();
+      allow create: if isAuthorizedStaff() && isValidReceipt(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // Documents: Staff can read and upload (bound to their own UID); immutable afterward.
+    match /documents/{docId} {
+      allow read: if isAuthorizedStaff();
+      allow create: if isAuthorizedStaff() && isValidDocument(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // ===============================================================
+    // Public Website Content & Lead Capture
+    // ===============================================================
+
+    // Website CMS content: Publicly readable (non-PII); staff-managed; admin-deletable.
+    match /websiteContent/{docId} {
+      allow read: if true;
+      allow create: if isAuthorizedStaff() && isValidWebsiteContent(request.resource.data);
+      allow update: if isAuthorizedStaff() &&
+        isValidWebsiteContent(request.resource.data) &&
+        isCreatedAtImmutable();
+      allow delete: if isAdmin();
+    }
+
+    // Contact & inquiry requests: Publicly submittable with strict schema & DoS bounds;
+    // readable and updatable by authorized staff; deletable by admin only.
+    match /contactRequests/{requestId} {
+      allow create: if isValidContactRequestCreate(request.resource.data);
+      allow read: if isAuthorizedStaff();
+      allow update: if isAuthorizedStaff() &&
+        isValidContactRequestUpdate(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    // ===============================================================
+    // Audit, Idempotency & System Settings
+    // ===============================================================
+
+    // Audit logs: Read-only for staff; written exclusively by Cloud Functions.
+    match /auditLogs/{logId} {
+      allow read: if isAuthorizedStaff();
+      allow write: if false;
+    }
+
+    // Idempotency keys: Strictly server-only; zero client access.
+    match /idempotencyKeys/{key} {
+      allow read, write: if false;
+    }
+
+    // System settings: Readable by staff; writable by admin only.
+    match /systemSettings/{settingId} {
+      allow read: if isAuthorizedStaff();
+      allow create: if isAdmin() && isValidSystemSetting(request.resource.data);
+      allow update: if isAdmin() &&
+        isValidSystemSetting(request.resource.data) &&
+        isCreatedAtImmutable();
+      allow delete: if isAdmin();
+    }
+
+    // ===============================================================
+    // Default Deny — Block all other paths
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
