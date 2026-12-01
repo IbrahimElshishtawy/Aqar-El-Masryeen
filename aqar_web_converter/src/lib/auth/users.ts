@@ -62,7 +62,7 @@ export const authorizedUsers: Array<{
   },
   {
     uid: 'uid-viewer-01',
-    email: 'viewer@aqarelmasryeرافع en.com',
+    email: 'viewer@aqarelmasryeen.com',
     fullName: 'مراقب حسابات ومستثمر (مشاهدة فقط)',
     role: 'viewer',
     workspaceId: 'main-ws',
