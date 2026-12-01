@@ -106,6 +106,8 @@ unlinked_spec.ds
 
 # Coverage
 coverage/
+**/node_modules/
+**/.firebase/
 
 # Symbols
 app.*.symbols

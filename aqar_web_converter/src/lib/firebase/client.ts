@@ -6,12 +6,12 @@ import { getFunctions, connectFunctionsEmulator, Functions } from 'firebase/func
 
 // Public Firebase client configuration (safe to bundle in browser; security is enforced by Firestore/Storage Rules & Auth)
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || 'AIzaSyCFH6tZRTB6aP_QcuRNT-I0u9NMy58Dl5Y',
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || 'aqarr-cfd58.firebaseapp.com',
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'aqarr-cfd58',
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || 'aqarr-cfd58.firebasestorage.app',
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || '288037062988',
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || '1:288037062988:web:8983cf44faadb9fda127e9',
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || 'AIzaSyDRyFCMJNF41AN07UmXVXv7HuQ-a4v61R0',
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || 'aqar-el-masryeen-web.firebaseapp.com',
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'aqar-el-masryeen-web',
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || 'aqar-el-masryeen-web.firebasestorage.app',
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || '495739291318',
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || '1:495739291318:web:0d5947eb35fc434e028817',
 };
 
 let emulatorsConnected = false;

@@ -10,19 +10,23 @@
  * NEVER commit real passwords to git.
  */
 
-import { initializeApp, applicationDefault } from 'firebase-admin/app';
-import { getAuth } from 'firebase-admin/auth';
-import { getFirestore } from 'firebase-admin/firestore';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const projectId = process.env.FIREBASE_PROJECT_ID || 'aqarr-cfd58';
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const require = createRequire(path.join(__dirname, '../functions/package.json'));
+const admin = require('firebase-admin');
 
-initializeApp({
-  credential: process.env.FIRESTORE_EMULATOR_HOST ? undefined : applicationDefault(),
+const projectId = process.env.FIREBASE_PROJECT_ID || 'aqar-el-masryeen-web';
+
+admin.initializeApp({
+  credential: process.env.FIRESTORE_EMULATOR_HOST ? undefined : admin.credential.applicationDefault(),
   projectId,
 });
 
-const auth = getAuth();
-const db = getFirestore();
+const auth = admin.auth();
+const db = admin.firestore();
 
 async function upsertStaffUser({ email, password, fullName, role, partnerId, sharePercent }) {
   let userRecord;
