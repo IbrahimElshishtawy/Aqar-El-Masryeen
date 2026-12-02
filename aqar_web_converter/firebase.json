@@ -19,6 +19,7 @@
     }
   ],
   "hosting": {
+    "site": "emaar-el-masryeen",
     "public": "out",
     "cleanUrls": true,
     "rewrites": [
