@@ -441,6 +441,9 @@ function PropertyDetailContent() {
       {/* FULLSCREEN INTERACTIVE LIGHTBOX */}
       {lightboxOpen && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="معرض صور العقار"
           className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-md flex items-center justify-center p-4"
           onClick={() => setLightboxOpen(false)}
         >

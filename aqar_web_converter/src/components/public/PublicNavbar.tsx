@@ -105,6 +105,7 @@ export function PublicNavbar({
         {/* Mobile Menu Toggle */}
         <button
           onClick={() => setOpen(!open)}
+          aria-expanded={open}
           className="lg:hidden p-2.5 rounded-full bg-white/10 border border-white/15 text-white hover:border-[#C6A769] transition"
           aria-label="القائمة الرئيسية"
         >

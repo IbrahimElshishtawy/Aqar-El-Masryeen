@@ -78,7 +78,7 @@ export function PropertyCard({ property, variant = 'default' }: PropertyCardProp
           {property.title}
         </h3>
 
-        <div className="pt-3.5 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
+        <div className="pt-3.5 border-t border-white/15 flex flex-wrap items-center justify-between gap-3 tabular-nums">
           <div className="text-base sm:text-lg font-black text-white">
             {formatPiasters(property.pricePiasters)}
             {property.operationType === 'rent' && (

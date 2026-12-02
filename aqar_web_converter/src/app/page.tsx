@@ -138,7 +138,7 @@ export default function HomePage() {
       <PublicNavbar content={content} transparentOverHero />
 
       {/* 1. FULL-SCREEN CINEMATIC HERO SECTION */}
-      <section className="relative min-h-[100svh] w-full flex items-center justify-center overflow-hidden bg-[#0A0D14] text-white">
+      <section id="main-content" className="relative min-h-[100svh] w-full flex items-center justify-center overflow-hidden bg-[#0A0D14] text-white">
         {/* Background Media: Video on Desktop, Poster Image on Mobile/Low-Data */}
         <div className="absolute inset-0 overflow-hidden">
           {enableHeroVideo ? (
@@ -158,6 +158,8 @@ export default function HomePage() {
             <img
               src={content.heroImageUrl}
               alt="إعمار المصريين للتسويق العقاري"
+              fetchPriority="high"
+              decoding="async"
               className="w-full h-full object-cover animate-ken-burns"
             />
           )}
